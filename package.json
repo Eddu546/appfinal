@@ -1,0 +1,27 @@
+{
+  "name": "fiscaliza-mbl",
+  "version": "1.0.0",
+  "description": "Plataforma de Transparência Política do MBL",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "dev": "node index.js",
+    "start": "node index.js",
+    "dev:backend": "node index.js",
+    "setup": "npm install"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "axios": "^1.6.0",
+    "node-cache": "^5.1.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "author": "MBL - Movimento Brasil Livre",
+  "license": "MIT"
+}
