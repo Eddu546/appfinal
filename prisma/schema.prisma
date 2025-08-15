@@ -30,3 +30,256 @@ model Post {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+// Political Parties
+model Partido {
+  id          Int      @id @map("partido_id")
+  sigla       String   @unique
+  nome        String
+  logo        String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  deputados   Deputado[]
+  senadores   Senador[]
+  
+  @@map("partidos")
+}
+
+// Deputies from Câmara dos Deputados
+model Deputado {
+  id                Int      @id @map("deputado_id")
+  nome              String
+  uri               String   @unique
+  siglaPartido      String
+  uriPartido        String?
+  siglaUf           String
+  idLegislatura     Int
+  urlFoto           String?
+  dataNascimento    DateTime?
+  email             String?
+  dataFalecimento   DateTime?
+  situacao          String
+  condicao          String
+  website           String?
+  redeSocial        String?
+  gabinete          String?
+  telefone          String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  
+  partido           Partido? @relation(fields: [siglaPartido], references: [sigla])
+  despesas          DespesaDeputado[]
+  proposicoes       ProposicaoDeputado[]
+  votacoes          VotoDeputado[]
+  presencas         PresencaDeputado[]
+  kpis              KpiDeputado[]
+  
+  @@map("deputados")
+}
+
+// Senators from Senado Federal
+model Senador {
+  id                Int      @id @map("senador_id")
+  nome              String
+  siglaPartido      String
+  uriPartido        String?
+  siglaUf           String
+  codigoParlamentar Int      @unique
+  urlFoto           String?
+  dataNascimento    DateTime?
+  email             String?
+  telefone          String?
+  website           String?
+  redeSocial        String?
+  gabinete          String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  
+  partido           Partido? @relation(fields: [siglaPartido], references: [sigla])
+  despesas          DespesaSenador[]
+  proposicoes       ProposicaoSenador[]
+  votacoes          VotoSenador[]
+  presencas         PresencaSenador[]
+  kpis              KpiSenador[]
+  
+  @@map("senadores")
+}
+
+// Expenses for Deputies (CEAP)
+model DespesaDeputado {
+  id              Int      @id @map("despesa_deputado_id")
+  deputadoId      Int
+  ano             Int
+  mes             Int
+  tipoDespesa     String
+  cnpjCpf         String?
+  fornecedor      String
+  documento       String?
+  data            DateTime
+  valor           Float
+  urlDocumento    String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  deputado        Deputado @relation(fields: [deputadoId], references: [id], onDelete: Cascade)
+  
+  @@map("despesas_deputados")
+}
+
+// Expenses for Senators
+model DespesaSenador {
+  id              Int      @id @map("despesa_senador_id")
+  senadorId       Int
+  ano             Int
+  mes             Int
+  tipoDespesa     String
+  cnpjCpf         String?
+  fornecedor      String
+  documento       String?
+  data            DateTime
+  valor           Float
+  urlDocumento    String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  senador         Senador @relation(fields: [senadorId], references: [id], onDelete: Cascade)
+  
+  @@map("despesas_senadores")
+}
+
+// Legislative Propositions for Deputies
+model ProposicaoDeputado {
+  id              Int      @id @map("proposicao_deputado_id")
+  deputadoId      Int
+  tipo            String
+  numero          Int
+  ano             Int
+  ementa          String?
+  dataApresentacao DateTime?
+  situacao        String?
+  url             String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  deputado        Deputado @relation(fields: [deputadoId], references: [id], onDelete: Cascade)
+  
+  @@map("proposicoes_deputados")
+}
+
+// Legislative Propositions for Senators
+model ProposicaoSenador {
+  id              Int      @id @map("proposicao_senador_id")
+  senadorId       Int
+  tipo            String
+  numero          Int
+  ano             Int
+  ementa          String?
+  dataApresentacao DateTime?
+  situacao        String?
+  url             String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  senador         Senador @relation(fields: [senadorId], references: [id], onDelete: Cascade)
+  
+  @@map("proposicoes_senadores")
+}
+
+// Votes for Deputies
+model VotoDeputado {
+  id              Int      @id @map("voto_deputado_id")
+  deputadoId      Int
+  votacaoId       Int
+  tipoVoto        String // "Sim", "Não", "Abstenção", "Obstrução"
+  dataVotacao     DateTime
+  proposicaoId    Int?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  deputado        Deputado @relation(fields: [deputadoId], references: [id], onDelete: Cascade)
+  
+  @@map("votos_deputados")
+}
+
+// Votes for Senators
+model VotoSenador {
+  id              Int      @id @map("voto_senador_id")
+  senadorId       Int
+  votacaoId       Int
+  tipoVoto        String // "Sim", "Não", "Abstenção", "Obstrução"
+  dataVotacao     DateTime
+  proposicaoId    Int?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  senador         Senador @relation(fields: [senadorId], references: [id], onDelete: Cascade)
+  
+  @@map("votos_senadores")
+}
+
+// Presence records for Deputies
+model PresencaDeputado {
+  id              Int      @id @map("presenca_deputado_id")
+  deputadoId      Int
+  dataSessao      DateTime
+  tipoSessao      String
+  presente        Boolean
+  justificado     Boolean?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  deputado        Deputado @relation(fields: [deputadoId], references: [id], onDelete: Cascade)
+  
+  @@map("presencas_deputados")
+}
+
+// Presence records for Senators
+model PresencaSenador {
+  id              Int      @id @map("presenca_senador_id")
+  senadorId       Int
+  dataSessao      DateTime
+  tipoSessao      String
+  presente        Boolean
+  justificado     Boolean?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  senador         Senador @relation(fields: [senadorId], references: [id], onDelete: Cascade)
+  
+  @@map("presencas_senadores")
+}
+
+// KPIs for Deputies
+model KpiDeputado {
+  id                        Int      @id @map("kpi_deputado_id")
+  deputadoId                Int
+  eficaciaLegislativa       Float    // (proposicoes_aprovadas / proposicoes_totais) * 100
+  responsabilidadeFiscal    Float    // (media_gastos_parlamentar / media_gastos_geral) * 100
+  lealdadePartidaria        Float    // (votos_alinhados / total_votos) * 100
+  presencaParticipacao      Float    // (sessoes_presente / sessoes_totais) * 100
+  dataCalculo              DateTime @default(now())
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+  
+  deputado                 Deputado @relation(fields: [deputadoId], references: [id], onDelete: Cascade)
+  
+  @@map("kpi_deputados")
+}
+
+// KPIs for Senators
+model KpiSenador {
+  id                        Int      @id @map("kpi_senador_id")
+  senadorId                 Int
+  eficaciaLegislativa       Float    // (proposicoes_aprovadas / proposicoes_totais) * 100
+  responsabilidadeFiscal    Float    // (media_gastos_parlamentar / media_gastos_geral) * 100
+  lealdadePartidaria        Float    // (votos_alinhados / total_votos) * 100
+  presencaParticipacao      Float    // (sessoes_presente / sessoes_totais) * 100
+  dataCalculo              DateTime @default(now())
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+  
+  senador                  Senador @relation(fields: [senadorId], references: [id], onDelete: Cascade)
+  
+  @@map("kpi_senadores")
+}
